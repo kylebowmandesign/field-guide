@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Guide</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: monospace; background: #000; color: #000; min-height: 100vh; }
+        header { background: #D9D9D9; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo span { font-size: 14px; font-weight: 600; letter-spacing: 0.5px; }
+        .plus-btn { background: none; border: none; cursor: pointer; padding: 4px; font-size: 24px; }
+        .breadcrumb { background: #000; padding: 20px; display: flex; align-items: center; gap: 12px; color: #fff; font-size: 13px; letter-spacing: 1px; }
+        .breadcrumb.hidden { display: none; }
+        .back-btn { background: none; border: none; color: #fff; cursor: pointer; padding: 0; display: flex; align-items: center; font-size: 18px; }
+        main { padding: 20px; }
+        .section-title { color: #fff; font-size: 13px; letter-spacing: 1px; margin-bottom: 20px; font-weight: 400; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .grid.venues-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+        .card { background: #D9D9D9; border: none; padding: 20px; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-family: monospace; transition: all 0.2s; }
+        .card:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,255,255,0.1); }
+        .venue-card { background: #D9D9D9; cursor: pointer; transition: all 0.3s; overflow: hidden; }
+        .venue-card:hover { background: #fff; transform: translateY(-4px); box-shadow: 0 8px 24px rgba(255,255,255,0.15); }
+        .venue-image { width: 100%; padding-bottom: 60%; position: relative; overflow: hidden; background: #e0e0e0; }
+        .venue-image img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .venue-card:hover .venue-image img { transform: scale(1.05); }
+        .venue-image.placeholder { background: repeating-conic-gradient(#e0e0e0 0% 25%, #f0f0f0 0% 50%) 50% / 20px 20px; }
+        .venue-content { padding: 20px; }
+        .venue-name { margin: 0 0 8px 0; font-size: 16px; font-weight: 600; }
+        .venue-description { margin: 0 0 8px 0; font-size: 14px; line-height: 1.4; }
+        .venue-location { margin: 0 0 12px 0; font-size: 13px; color: #666; }
+        .venue-link { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.5px; }
+        .detail-view { max-width: 1200px; margin: 0 auto; }
+        .detail-image { width: 100%; padding-bottom: 40%; position: relative; overflow: hidden; background: #e0e0e0; margin-bottom: 40px; }
+        .detail-image img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .detail-image.placeholder { background: repeating-conic-gradient(#e0e0e0 0% 25%, #f0f0f0 0% 50%) 50% / 30px 30px; }
+        .detail-content { background: #000; color: #fff; padding: 40px; max-width: 600px; }
+        .detail-title { margin: 0 0 16px 0; font-size: 24px; font-weight: 600; }
+        .detail-description { margin: 0 0 16px 0; font-size: 16px; line-height: 1.6; }
+        .detail-location { margin: 0 0 32px 0; font-size: 14px; color: #999; }
+        .detail-link { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-size: 13px; letter-spacing: 0.5px; border-bottom: 1px solid #fff; padding-bottom: 4px; }
+        .hidden { display: none !important; }
+        .loading { color: #fff; text-align: center; padding: 40px; font-size: 16px; }
+        .error-box { background: #1a1a1a; border: 2px solid #ff4444; padding: 30px; margin: 40px auto; max-width: 600px; color: #fff; }
+        .error-box h2 { color: #ff4444; margin-bottom: 20px; }
+        .error-box p { margin-bottom: 15px; line-height: 1.6; }
+        .error-box code { background: #000; padding: 2px 8px; color: #4ade80; }
+        .error-box button { background: #D9D9D9; color: #000; border: none; padding: 12px 24px; font-family: monospace; cursor: pointer; margin-top: 20px; }
+        .error-box button:hover { background: #fff; }
+        @media (max-width: 768px) { .grid, .grid.venues-grid { grid-template-columns: 1fr !important; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="15" stroke="black" stroke-width="2"/>
+                <line x1="16" y1="0" x2="16" y2="32" stroke="black" stroke-width="2"/>
+                <line x1="0" y1="16" x2="32" y2="16" stroke="black" stroke-width="2"/>
+            </svg>
+            <span>FIELD GUIDE</span>
+        </div>
+        <button class="plus-btn">+</button>
+    </header>
+    <div id="breadcrumb" class="breadcrumb hidden">
+        <button class="back-btn" onclick="goBack()">←</button>
+        <span id="breadcrumb-text"></span>
+    </div>
+    <main id="main-content">
+        <div class="loading">Loading venues...</div>
+    </main>
+    
+    <!-- File input for manual upload -->
+    <input type="file" id="fileUpload" accept=".json" style="display:none;" onchange="handleFileUpload(event)">
+    
+    <script>
+        let VENUES_DATA = null;
+        let currentView = 'cities';
+        let selectedCity = null;
+        let selectedCategory = null;
+        let selectedVenue = null;
+        const ALL_CITIES = ["Amsterdam","Austin","Bangkok","Berlin","Cape Town","Copenhagen","Edinburgh","Helsinki","Johannesburg","Lisbon","London","Los Angeles","Melbourne","Montreal","New York","Oslo","Paris","Portland","Reykjavík","San Francisco","Stockholm","Tokyo","Vienna"];
+        const CATEGORIES = ["Accommodation","Attractions","Bars","Coffee shops","Fashion","Film Photography","Nightclubs","Record stores","Restaurants","Retail"];
+        
+        // Try multiple paths to load the data
+        async function loadData() {
+            const possiblePaths = [
+                './all_venues_data_with_photos.json',
+                'all_venues_data_with_photos.json',
+                '../all_venues_data_with_photos.json',
+                '../../all_venues_data_with_photos.json'
+            ];
+            
+            for (const path of possiblePaths) {
+                try {
+                    console.log('Trying to load from:', path);
+                    const response = await fetch(path);
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('✅ Successfully loaded data from:', path);
+                        VENUES_DATA = data;
+                        render();
+                        return;
+                    }
+                } catch (e) {
+                    console.log('Failed to load from:', path);
+                }
+            }
+            
+            // If all failed, show error with upload option
+            showError();
+        }
+        
+        function showError() {
+            document.getElementById('main-content').innerHTML = `
+                <div class="error-box">
+                    <h2>⚠️ Can't Find Data File</h2>
+                    <p>The app is looking for <code>all_venues_data_with_photos.json</code> but can't find it.</p>
+                    <p><strong>Two ways to fix this:</strong></p>
+                    <p>1. Make sure both files are in the same folder:<br>
+                       • field-guide-final.html<br>
+                       • all_venues_data_with_photos.json</p>
+                    <p>2. Or click the button below to manually select the file:</p>
+                    <button onclick="document.getElementById('fileUpload').click()">
+                        📁 Select Data File
+                    </button>
+                </div>
+            `;
+        }
+        
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        VENUES_DATA = JSON.parse(e.target.result);
+                        console.log('✅ Loaded data from uploaded file');
+                        document.getElementById('main-content').innerHTML = '<div class="loading">Data loaded! Rendering...</div>';
+                        setTimeout(render, 100);
+                    } catch (err) {
+                        alert('Error reading file. Make sure it\'s the correct JSON file.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+        
+        loadData();
+        
+        function goBack() {
+            if (currentView === 'detail') { currentView = 'venues'; selectedVenue = null; }
+            else if (currentView === 'venues') { currentView = 'categories'; selectedCategory = null; }
+            else if (currentView === 'categories') { currentView = 'cities'; selectedCity = null; }
+            render();
+        }
+        function selectCity(city) { selectedCity = city; currentView = 'categories'; render(); }
+        function selectCategory(category) { selectedCategory = category; currentView = 'venues'; render(); }
+        function selectVenue(venue) { selectedVenue = venue; currentView = 'detail'; render(); }
+        function getBreadcrumb() {
+            const parts = ['DESTINATIONS'];
+            if (selectedCity) parts.push('SCENES');
+            if (selectedCategory) parts.push('SPOTS');
+            if (selectedVenue) parts.push('DETAILS');
+            return parts.join(' / ');
+        }
+        function render() {
+            if (!VENUES_DATA) return;
+            const main = document.getElementById('main-content');
+            const breadcrumb = document.getElementById('breadcrumb');
+            const breadcrumbText = document.getElementById('breadcrumb-text');
+            
+            if (currentView === 'cities') { breadcrumb.classList.add('hidden'); }
+            else { breadcrumb.classList.remove('hidden'); breadcrumbText.textContent = getBreadcrumb(); }
+            
+            if (currentView === 'cities') {
+                main.innerHTML = `<h2 class="section-title">DESTINATIONS</h2><div class="grid">${ALL_CITIES.map(city => `<button class="card" onclick="selectCity('${city}')"><span>${city}</span><span>→</span></button>`).join('')}</div>`;
+            } else if (currentView === 'categories') {
+                main.innerHTML = `<div class="grid">${CATEGORIES.map(category => `<button class="card" onclick="selectCategory('${category}')"><span>${category}</span><span>→</span></button>`).join('')}</div>`;
+            } else if (currentView === 'venues') {
+                const venues = VENUES_DATA[selectedCity]?.[selectedCategory] || [];
+                main.innerHTML = `<div class="grid venues-grid">${venues.map((venue, i) => `
+                    <div class="venue-card" onclick='selectVenue(${JSON.stringify(venue).replace(/'/g, "&#39;")})'>
+                        <div class="venue-image ${venue.photoUrl ? '' : 'placeholder'}">
+                            ${venue.photoUrl ? `<img src="${venue.photoUrl}" alt="${venue.name}" onerror="this.parentElement.classList.add('placeholder'); this.remove();">` : ''}
+                        </div>
+                        <div class="venue-content">
+                            <h3 class="venue-name">${venue.name}</h3>
+                            <p class="venue-description">${venue.description}</p>
+                            <p class="venue-location">${venue.location}</p>
+                            <div class="venue-link">VIEW ON GOOGLE MAPS <span>→</span></div>
+                        </div>
+                    </div>
+                `).join('')}</div>`;
+            } else if (currentView === 'detail') {
+                main.innerHTML = `
+                    <div class="detail-view">
+                        <div class="detail-image ${selectedVenue.photoUrl ? '' : 'placeholder'}">
+                            ${selectedVenue.photoUrl ? `<img src="${selectedVenue.photoUrl}" alt="${selectedVenue.name}" onerror="this.parentElement.classList.add('placeholder'); this.remove();">` : ''}
+                        </div>
+                        <div class="detail-content">
+                            <h2 class="detail-title">${selectedVenue.name}</h2>
+                            <p class="detail-description">${selectedVenue.description}</p>
+                            <p class="detail-location">${selectedVenue.location}</p>
+                            <a href="${selectedVenue.googleMaps}" target="_blank" rel="noopener noreferrer" class="detail-link">VIEW ON GOOGLE MAPS <span>→</span></a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
